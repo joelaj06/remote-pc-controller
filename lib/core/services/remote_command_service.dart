@@ -41,7 +41,11 @@ class RemoteCommandService {
 
   // Keyboard
   void typeText(String text) => _send('typeText', {'text': text});
-  void pressKey(RemoteKeyboardKey key) => _send('pressKey', {'key': key.value});
+  void pressKey(RemoteKeyboardKey key, {int modifiers = 0}) =>
+      _send('keyPress', {'key': key.value, 'modifiers': modifiers});
+  void typeShortcut(List<String> keys) => _send('typeShortCut', {'keys': keys});
+  void keyDown(RemoteKeyboardKey key) => _send('keyPress', {'key': key.value});
+  void keyUp(RemoteKeyboardKey key) => _send('keyRelease', {'key': key.value});
 
   // Media
   void mediaPlayPause() => _send('mediaPlayPause');

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:periphs/features/keyboard/models/keyboard_keys.dart';
 import 'package:periphs/features/keyboard/providers/keyboard_provider.dart';
 
 class ModifierKeys extends ConsumerWidget {
@@ -7,7 +8,8 @@ class ModifierKeys extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.watch(keyboardNotifierProvider.notifier);
+    ref.watch(keyboardNotifierProvider);
+    final notifier = ref.read(keyboardNotifierProvider.notifier);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -16,23 +18,28 @@ class ModifierKeys extends ConsumerWidget {
         children: [
           _ModifierButton(
             label: 'Shift',
-            isActive: notifier.isModifierActive(0x02),
-            onToggle: () => notifier.toggleModifier(0x02),
+            isActive: notifier.isModifierActive(RemoteKeyboardKey.shift),
+            onToggle: () => notifier.toggleModifier(RemoteKeyboardKey.shift),
           ),
           _ModifierButton(
             label: 'Ctrl',
-            isActive: notifier.isModifierActive(0x01),
-            onToggle: () => notifier.toggleModifier(0x01),
+            isActive: notifier.isModifierActive(RemoteKeyboardKey.ctrl),
+            onToggle: () => notifier.toggleModifier(RemoteKeyboardKey.ctrl),
           ),
           _ModifierButton(
             label: 'Alt',
-            isActive: notifier.isModifierActive(0x04),
-            onToggle: () => notifier.toggleModifier(0x04),
+            isActive: notifier.isModifierActive(RemoteKeyboardKey.alt),
+            onToggle: () => notifier.toggleModifier(RemoteKeyboardKey.alt),
           ),
           _ModifierButton(
             label: 'Win',
-            isActive: notifier.isModifierActive(0x08),
-            onToggle: () => notifier.toggleModifier(0x08),
+            isActive: notifier.isModifierActive(RemoteKeyboardKey.win),
+            onToggle: () => notifier.toggleModifier(RemoteKeyboardKey.win),
+          ),
+          _ModifierButton(
+            label: 'Enter',
+            isActive: false,
+            onToggle: () => notifier.pressKey(RemoteKeyboardKey.enter),
           ),
         ],
       ),

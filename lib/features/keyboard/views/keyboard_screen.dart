@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:periphs/features/connection/widgets/connection_status_bar.dart';
+import 'package:periphs/features/keyboard/models/keyboard_keys.dart';
 import 'package:periphs/features/keyboard/providers/keyboard_provider.dart';
 import 'package:periphs/features/keyboard/widgets/modifier_keys.dart';
 import 'package:periphs/features/keyboard/widgets/soft_keyboard.dart';
@@ -50,6 +51,7 @@ class _KeyboardScreenState extends ConsumerState<KeyboardScreen> {
                   child: SoftKeyboard(),
                 ),
               ),
+              const _ShortcutPreview(),
               const ModifierKeys(),
               // Invisible TextField to capture software keyboard input
               Opacity(
@@ -79,6 +81,58 @@ class _KeyboardScreenState extends ConsumerState<KeyboardScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ShortcutPreview extends ConsumerWidget {
+  const _ShortcutPreview();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dynamic state = ref.watch(keyboardNotifierProvider);
+    if (state is! KeyboardState || state.modifiers == 0) {
+      return const SizedBox.shrink();
+    }
+
+    final notifier = ref.read(keyboardNotifierProvider.notifier);
+    final List<String> displayKeys = [];
+
+    if (notifier.isModifierActive(RemoteKeyboardKey.ctrl)) displayKeys.add('Ctrl');
+    if (notifier.isModifierActive(RemoteKeyboardKey.shift)) displayKeys.add('Shift');
+    if (notifier.isModifierActive(RemoteKeyboardKey.alt)) displayKeys.add('Alt');
+    if (notifier.isModifierActive(RemoteKeyboardKey.win)) displayKeys.add('Win');
+
+    displayKeys.addAll(state.pendingKeys);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceVariant,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                displayKeys.join(' + '),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            TextButton(
+              onPressed: () => notifier.clearShortcut(),
+              child: const Text('Clear'),
+            ),
+            const SizedBox(width: 8),
+            ElevatedButton(
+              onPressed: () => notifier.submitShortcut(),
+              child: const Text('Apply'),
+            ),
+          ],
         ),
       ),
     );

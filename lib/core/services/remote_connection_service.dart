@@ -25,7 +25,7 @@ class RemoteConnectionService {
   bool get isConnected => _isConnected;
 
   Future<void> connect(String host, int port) async {
-    final url = Uri.parse('ws://192.168.100.35:$port');
+    final url = Uri.parse('ws://192.168.0.101:$port');
     debugPrint("===============================$url============================");
     try {
       _channel = WebSocketChannel.connect(url);
